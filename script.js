@@ -4,14 +4,14 @@
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-  initCinematicLoader();
+  initTextScramble();
   initParticles();
   initScrollReveal();
   initNavbar();
   initMobileMenu();
   initSmoothScroll();
   initScrollProgress();
-  initCardTilt();
+  initCardSpotlight();
   initSkillPillStagger();
   initCardStack();
 });
@@ -424,79 +424,6 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 /* ============================================
-   MATRIX LOADER WITH RAIN
-   ============================================ */
-function initCinematicLoader() {
-  const wrap = document.getElementById('loader-wrap');
-  const fill = document.getElementById('loader-line-fill');
-  const canvas = document.getElementById('matrix-rain');
-  if (!wrap || !fill) return;
-
-  // ---- Matrix rain on canvas ----
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const matrixChars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*';
-      const fontSize = 14;
-      const columns = Math.floor(canvas.width / fontSize);
-      const drops = Array(columns).fill(1);
-
-      function drawRain() {
-        ctx.fillStyle = 'rgba(2, 12, 27, 0.06)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        for (let i = 0; i < drops.length; i++) {
-          const char = matrixChars[Math.floor(Math.random() * matrixChars.length)];
-          // Alternate teal and purple columns
-          if (i % 3 === 0) {
-            ctx.fillStyle = 'rgba(100, 255, 218, 0.35)';
-          } else if (i % 3 === 1) {
-            ctx.fillStyle = 'rgba(123, 97, 255, 0.25)';
-          } else {
-            ctx.fillStyle = 'rgba(100, 255, 218, 0.15)';
-          }
-          ctx.font = fontSize + 'px monospace';
-          ctx.fillText(char, i * fontSize, drops[i] * fontSize);
-
-          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
-          drops[i]++;
-        }
-      }
-
-      const rainInterval = setInterval(drawRain, 45);
-
-      // Stop rain when loader goes away
-      setTimeout(() => clearInterval(rainInterval), 4000);
-    }
-  }
-
-  // ---- Animate progress bar ----
-  let progress = 0;
-  const interval = setInterval(() => {
-    progress += Math.random() * 12 + 4;
-    if (progress > 100) progress = 100;
-    fill.style.width = progress + '%';
-
-    if (progress >= 100) {
-      clearInterval(interval);
-      setTimeout(() => {
-        wrap.classList.add('loader-reveal');
-        setTimeout(() => {
-          initTextScramble();
-          wrap.classList.add('done');
-          wrap.setAttribute('aria-hidden', 'true');
-        }, 900);
-      }, 500);
-    }
-  }, 80);
-}
-
-/* ============================================
    MATRIX TEXT SCRAMBLE
    ============================================ */
 function initTextScramble() {
@@ -577,11 +504,9 @@ function initScrollProgress() {
 }
 
 /* ============================================
-   3D CARD TILT EFFECT
+   PROJECT CARD SPOTLIGHT POSITION
    ============================================ */
-function initCardTilt() {
-  if (window.matchMedia('(max-width: 768px)').matches) return;
-
+function initCardSpotlight() {
   const cards = document.querySelectorAll('.project-card');
 
   cards.forEach(card => {
@@ -589,27 +514,11 @@ function initCardTilt() {
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -8;
-      const rotateY = ((x - centerX) / centerX) * 8;
-
-      card.style.transform = `translateY(-10px) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
 
       const percentX = (x / rect.width) * 100;
       const percentY = (y / rect.height) * 100;
       card.style.setProperty('--mouse-x', percentX + '%');
       card.style.setProperty('--mouse-y', percentY + '%');
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'translateY(0) perspective(1000px) rotateX(0) rotateY(0)';
-      card.style.transition = 'transform 0.5s ease';
-      setTimeout(() => { card.style.transition = ''; }, 500);
-    });
-
-    card.addEventListener('mouseenter', () => {
-      card.style.transition = 'none';
     });
   });
 }
